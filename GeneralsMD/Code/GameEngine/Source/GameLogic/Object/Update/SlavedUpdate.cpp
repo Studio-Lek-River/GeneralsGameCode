@@ -311,6 +311,29 @@ void SlavedUpdate::doAttackLogic( const Object *target )
 	{
 		//We are close enough, so use the target position -- easy!
 		attackPosition.set( *targetPos );
+
+		if( data->m_attackStandoff > 0 )
+		{
+			//Stop short of the target, on the line from it to me: straight above it the 2D angle
+			//to the target is undefined and a turret never lines up to fire.
+			Coord3D away;
+			away.set( *me->getPosition() );
+			away.sub( *targetPos );
+			away.z = 0.0f;
+			if( away.x * away.x + away.y * away.y < 1.0f )
+			{
+				//Right on top of it: back off towards my master instead.
+				away.set( *master->getPosition() );
+				away.sub( *targetPos );
+				away.z = 0.0f;
+			}
+			if( away.x * away.x + away.y * away.y >= 1.0f )
+			{
+				away.normalize();
+				away.scale( (Real)data->m_attackStandoff );
+				attackPosition.add( away );
+			}
+		}
 	}
 
 	//Finally, if we have a wander distance, then randomly select a point within

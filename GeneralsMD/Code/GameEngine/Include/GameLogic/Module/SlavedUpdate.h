@@ -51,6 +51,7 @@ public:
 	//Example: Below are only currently used by various drones owned by rangers/vehicles
 	Int m_attackRange;			//When master attacks a target, I'll go to the target -- how far am I allowed to go in this case.
 	Int m_attackWanderRange;//If I'm at the target point, how far can I wander from it.
+	Int m_attackStandoff;		//If non-zero, I stop this far short of the target instead of on top of it, so my turret can aim at it.
 	Int m_scoutRange;				//If master is moving somewhere, I'll scout ahead -- how far am I allowed to go?
 	Int m_scoutWanderRange;	//If I'm at the scout point, how far can I wander from it.
 	Int m_distToTargetToGrantRangeBonus;	//How close I have to be to the master's target in order to grant master a range bonus.
@@ -77,6 +78,7 @@ public:
 		m_guardWanderRange = 0;
 		m_attackRange = 0;
 		m_attackWanderRange = 0;
+		m_attackStandoff = 0;
 		m_scoutRange = 0;
 		m_scoutWanderRange = 0;
 		m_distToTargetToGrantRangeBonus = 0;
@@ -100,6 +102,7 @@ public:
 			{ "GuardWanderRange",		INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_guardWanderRange ) },
 			{ "AttackRange",				INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_attackRange ) },
 			{ "AttackWanderRange",	INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_attackWanderRange ) },
+			{ "AttackStandoff",			INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_attackStandoff ) },
 			{ "ScoutRange",					INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_scoutRange ) },
 			{ "ScoutWanderRange",		INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_scoutWanderRange ) },
 			{ "RepairRange",				INI::parseInt,	nullptr, offsetof( SlavedUpdateModuleData, m_repairRange ) },
