@@ -325,6 +325,16 @@ static unsigned overlapping_vertex_count;
 static const unsigned MAX_OVERLAPPING_NODES=4096;
 static SortingNodeStruct* overlapping_nodes[MAX_OVERLAPPING_NODES];
 
+// TheSuperHackers @bugfix Lek River 07/12/2026 Caps the vertices one pool flush copies into the
+// dynamic vertex buffer. DynamicVBAccessClass takes an unsigned short count and the sorted triangles
+// use 16-bit indices, so a bigger pool truncated the buffer and the copy overran it (issue #2007).
+static unsigned Max_Sorting_Pool_Vertices()
+{
+	if (DEFAULT_SORTING_VERTEX_COUNT > 1 && DEFAULT_SORTING_VERTEX_COUNT < 65535)
+		return DEFAULT_SORTING_VERTEX_COUNT;
+	return 65535;
+}
+
 // ----------------------------------------------------------------------------
 
 void SortingRendererClass::Insert_To_Sorted_List(SortingNodeStruct *state)
@@ -620,6 +630,16 @@ void SortingRendererClass::Flush()
 
 		if ((state->sorting_state.index_buffer_type==BUFFER_TYPE_SORTING || state->sorting_state.index_buffer_type==BUFFER_TYPE_DYNAMIC_SORTING) &&
 			(state->sorting_state.vertex_buffer_types[0]==BUFFER_TYPE_SORTING || state->sorting_state.vertex_buffer_types[0]==BUFFER_TYPE_DYNAMIC_SORTING)) {
+			// TheSuperHackers @bugfix Lek River 07/12/2026 Flush the pool before it outgrows the dynamic
+			// vertex buffer or the node array. Nodes arrive back-to-front, so the batches keep the draw order.
+			if (overlapping_node_count > 0 &&
+				(overlapping_node_count >= MAX_OVERLAPPING_NODES ||
+				 overlapping_vertex_count + state->vertex_count > Max_Sorting_Pool_Vertices())) {
+				bool old_enable=DX8Wrapper::_Is_Triangle_Draw_Enabled();
+				DX8Wrapper::_Enable_Triangle_Draw(_EnableTriangleDraw);
+				Flush_Sorting_Pool();
+				DX8Wrapper::_Enable_Triangle_Draw(old_enable);
+			}
 			Insert_To_Sorting_Pool(state);
 		}
 		else {
